@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Farm Folio
+## Notes: A catalog per gathering profession (Herbalism, Mining, Skinning): what it gathers, the skill it needs, what it sells for on the AH right now, and where to farm it. /folio
+## Version: 0.1.0
+## IconTexture: 136065
+## OptionalDeps: AuctionTides
+## SavedVariables: FarmFolioDB, FarmFolioLog
+## AddonCompartmentFunc: FarmFolio_OnCompartmentClick
+
+Log.lua
+Core.lua
+Data\Catalog.lua
+Professions.lua
+Prices.lua
+UI.lua
