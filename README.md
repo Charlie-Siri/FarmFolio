@@ -4,7 +4,7 @@
 Skinning): everything it can gather, the skill it needs, what it sells for on the Auction House at the last scan, how
 many are listed, and where to farm it.
 
-Open it with **`/folio`**, the **Farm Folio** button under the Auction House or the professions window, or the addon
+Open it with **`/folio`**, the **Farm Folio** button under the Auction House (in the row it shares with Auction Tides, WaylaidWise and VendorPrinter) or the professions window, or the addon
 compartment. A tab only shows up for a gathering profession the character has.
 
 ## The catalog

@@ -386,18 +386,23 @@ local function AttachButton(parentName, point, relPoint, x, y)
     ns.UpdateButtons()
 end
 
+-- Under the AH window, in the row of addon buttons the AH addons share (AHButtons.lua).
+AHButtonRow.Add("FarmFolio", 2, "Farm Folio", "Farm Folio",
+    "What your gathering professions can farm, what it sells for on the AH, and where.", function() ns.ToggleWindow() end)
+
 function ns.UpdateButtons()
     local show = #ns.MyProfessions() > 0
     for _, b in pairs(buttons) do b:SetShown(show) end
+    local ah = AHButtonRow.Button("FarmFolio")
+    if ah then ah:SetShown(show) end
 end
 
 local function TryAttach()
     AttachButton("ProfessionsFrame", "TOPRIGHT", "BOTTOMRIGHT", 0, -2)
     AttachButton("TradeSkillFrame", "TOPRIGHT", "BOTTOMRIGHT", 0, -2)
-    AttachButton("AuctionHouseFrame", "TOPRIGHT", "BOTTOMRIGHT", -114, -2)
 end
 ns.On("TRADE_SKILL_SHOW", function() ns.After(0, "AttachProf", TryAttach) end)
-ns.On("AUCTION_HOUSE_SHOW", function() ns.After(0, "AttachAH", TryAttach) end)
+ns.On("AUCTION_HOUSE_SHOW", function() ns.After(0.1, "AttachAH", function() TryAttach(); ns.UpdateButtons() end) end)
 ns.Listen("LOGIN", function() ns.After(3, "Attach", TryAttach) end)
 
 -- Addon compartment (minimap addon list)
