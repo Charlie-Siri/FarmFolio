@@ -191,7 +191,7 @@ local function UpdateStatus()
     local realm = ns.Realm()
     local parts = {}
     if realm.fullAt then parts[#parts + 1] = ("Prices from the full AH scan %s"):format(ns.Ago(realm.fullAt))
-    else parts[#parts + 1] = "No full AH scan read yet: open the AH (any addon's full scan counts)" end
+    else parts[#parts + 1] = "No full AH scan read yet: open the AH and press Full scan" end
     if _G.AuctionTidesDB then parts[#parts + 1] = "newer Auction Tides prices used" end
     statusText:SetText(table.concat(parts, "  ·  "))
     local cd = ns.FullCooldown()
@@ -301,7 +301,7 @@ local function CreateWindow()
     fullButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:AddLine("Full AH scan")
-        GameTooltip:AddLine("Every price at once. The server allows one every 15 minutes for all addons together; a scan by VendorPrinter or Auction Tides is read too.", 1, 1, 1, true)
+        GameTooltip:AddLine("Every price at once. The server allows one every 15 minutes for all addons together; a scan by another addon is read too.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     fullButton:SetScript("OnLeave", function() GameTooltip:Hide() end)

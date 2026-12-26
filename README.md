@@ -25,8 +25,8 @@ which nodes give it, and the top zones. Shift-click links the item.
 
 Farm Folio doesn't search the AH item by item (other addons do, and searches running at the same time get mixed up):
 
-- **Full AH scans**, whoever asks for one: VendorPrinter and Auction Tides run them when you open the AH, or press
-  **Full scan** (once per 15 minutes, a server limit shared by all addons). Every catalog item gets its price and
+- **Full AH scans**: open the AH and press **Full scan** in the catalog (once per 15 minutes, a server limit shared by
+  all addons). A full scan run by any other addon is read too. Every catalog item gets its price and
   supply, and "not listed" when it isn't on sale.
 - **AH searches** (yours or an addon's) update the catalog items they find.
 - **Auction Tides** (if installed): its newer prices are used too.
@@ -66,7 +66,7 @@ v0.1.0, 2026-12-02. Tested in the addon sandbox (use case `FarmFolio/catalog`: a
 Herbalism and Mining only, the best three herbs highlighted, tooltips, filters). **Not tested in game yet.** Check:
 
 1. Do the tabs match your character's gathering professions, with the right skill?
-2. After a full scan (VendorPrinter's, Auction Tides' or the Full scan button), do prices fill in?
+2. After a full scan (the Full scan button, or another addon's), do prices fill in?
 3. Does the Farm Folio button show under the professions window and the AH?
 
 ## Prior art
