@@ -3,6 +3,7 @@
 -- or the professions API (GetProfessions).
 local _, ns = ...
 local log = ns.Logger("Professions")
+local L = ns.L
 
 local skills, scanned = {}, false
 local byID = {}
@@ -90,7 +91,7 @@ end
 
 function ns.PrintProfessions()
     local mine = ns.MyProfessions()
-    if #mine == 0 then return ns.Print("This character has no gathering profession (Herbalism, Mining or Skinning).") end
+    if #mine == 0 then return ns.Print(L["This character has no gathering profession (Herbalism, Mining or Skinning)."]) end
     for _, p in ipairs(mine) do
         local s = skills[p.id]
         ns.Print("%s %d/%d", s.name, s.rank, s.maxRank)

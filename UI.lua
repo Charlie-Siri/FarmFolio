@@ -3,17 +3,18 @@
 -- can gather now are highlighted. Opens with /folio, or the Farm Folio button on the professions window and the AH.
 local _, ns = ...
 local log = ns.Logger("UI")
+local L = ns.L
 
 local W, H = 680, 500
 local ROW_H = 20
 local TOP = -88
 local BEST = 3            -- highlight this many of the best-paying items you can gather
 local COLS = {            -- key, label, x (from the row's left), width, justify, sortable
-    { key = "name", label = "Item", x = 24, w = 230, j = "LEFT" },
-    { key = "skill", label = "Skill", x = 256, w = 40, j = "RIGHT" },
-    { key = "price", label = "Price", x = 300, w = 96, j = "RIGHT" },
-    { key = "listed", label = "Listed", x = 400, w = 54, j = "RIGHT" },
-    { key = "where", label = "Where to farm", x = 466, w = 180, j = "LEFT", nosort = true },
+    { key = "name", label = L["Item"], x = 24, w = 230, j = "LEFT" },
+    { key = "skill", label = L["Skill"], x = 256, w = 40, j = "RIGHT" },
+    { key = "price", label = L["Price"], x = 300, w = 96, j = "RIGHT" },
+    { key = "listed", label = L["Listed"], x = 400, w = 54, j = "RIGHT" },
+    { key = "where", label = L["Where to farm"], x = 466, w = 180, j = "LEFT", nosort = true },
 }
 
 local frame, content, statusText, emptyText, fullButton, onlyCheck, bonusCheck
@@ -39,37 +40,39 @@ local function ShowTooltip(row)
     GameTooltip:AddLine("|cff8fd14fFarm Folio|r")
     local price = d.price
     if price and price.p > 0 then
-        GameTooltip:AddLine(("Cheapest on the AH: %s each, %d listed"):format(ns.Money(price.p), price.q), 1, 1, 1)
-        GameTooltip:AddLine(("From the %s, %s"):format(price.src or "?", ns.Ago(price.t)), 0.7, 0.7, 0.7)
+        GameTooltip:AddLine((L["Cheapest on the AH: %s each, %d listed"]):format(ns.Money(price.p), price.q), 1, 1, 1)
+        GameTooltip:AddLine((L["From: %s, %s"]):format(L[price.src or "?"], ns.Ago(price.t)), 0.7, 0.7, 0.7)
     elseif price then
-        GameTooltip:AddLine(("Not on sale at the last %s (%s): nobody is selling it."):format(price.src or "scan", ns.Ago(price.t)), 1, 0.82, 0.25, true)
+        GameTooltip:AddLine((L["Not on sale when last checked (%s, %s): nobody is selling it."]):format(L[price.src or "?"], ns.Ago(price.t)), 1, 0.82, 0.25, true)
     else
-        GameTooltip:AddLine("No AH price yet: open the AH (a full scan by any addon fills in every price).", 0.7, 0.7, 0.7, true)
+        GameTooltip:AddLine(L["No AH price yet: open the AH (a full scan by any addon fills in every price)."], 0.7, 0.7, 0.7, true)
     end
     local skill = d.skill
     local mine = ns.Skill(d.prof)
     if skill then
-        GameTooltip:AddLine(("Needs %s %d%s"):format(d.profName, skill, mine and (" (you have %d)"):format(mine.rank) or ""),
+        GameTooltip:AddLine((L["Needs %s %d"]):format(d.profName, skill) .. (mine and (L[" (you have %d)"]):format(mine.rank) or ""),
             mine and mine.rank >= skill and 0.4 or 1, mine and mine.rank >= skill and 1 or 0.4, 0.4)
     elseif d.e.levels then
-        GameTooltip:AddLine("Skill not known", 0.7, 0.7, 0.7)
+        GameTooltip:AddLine(L["Skill not known"], 0.7, 0.7, 0.7)
     else
-        GameTooltip:AddLine("Required skill not confirmed yet", 1, 0.82, 0.25)
+        GameTooltip:AddLine(L["Required skill not confirmed yet"], 1, 0.82, 0.25)
     end
     local e = d.e
     if e.levels then
-        GameTooltip:AddLine(("Skin creatures level %d-%d: %s"):format(e.levels[1], e.levels[2], e.hint or ""), 1, 1, 1, true)
+        GameTooltip:AddLine((L["Skin creatures level %d-%d: %s"]):format(e.levels[1], e.levels[2], e.hint and L[e.hint] or ""), 1, 1, 1, true)
     end
     if e.nodes then
-        GameTooltip:AddLine((e.main and "Gathered from: %s" or "Bonus find from: %s"):format(table.concat(e.nodes, ", ")), 1, 1, 1, true)
+        local nodes = {}
+        for i, node in ipairs(e.nodes) do nodes[i] = L[node] end
+        GameTooltip:AddLine((e.main and L["Gathered from: %s"] or L["Bonus find from: %s"]):format(table.concat(nodes, ", ")), 1, 1, 1, true)
     end
     if e.zones and #e.zones > 0 then
-        GameTooltip:AddLine(e.levels and "Where those creatures are:" or "Most nodes (spawn points):", 1, 0.82, 0)
+        GameTooltip:AddLine(e.levels and L["Where those creatures are:"] or L["Most nodes (spawn points):"], 1, 0.82, 0)
         for _, z in ipairs(e.zones) do
             GameTooltip:AddDoubleLine("  " .. ns.ZoneName(z[1]), tostring(z[2]), 1, 1, 1, 0.8, 0.8, 0.8)
         end
     end
-    if d.best then GameTooltip:AddLine("One of the best-paying things you can gather right now.", 0.4, 1, 0.4, true) end
+    if d.best then GameTooltip:AddLine(L["One of the best-paying things you can gather right now."], 0.4, 1, 0.4, true) end
     GameTooltip:Show()
 end
 
@@ -152,7 +155,7 @@ local function WhereText(d)
         local z = e.zones[1]
         return ("%s %s"):format(ns.ZoneName(z[1]), Gray("(" .. z[2] .. ")"))
     end
-    if e.hint then return Gray(e.hint) end
+    if e.hint then return Gray(L[e.hint]) end
     return Gray("-")
 end
 
@@ -163,9 +166,9 @@ local function Draw()
         row.icon:SetTexture(ns.ItemIcon(d.item))
         row.icon:SetDesaturated(not d.canGather)
         local name = ns.ItemName(d.item)
-        local nameText = name or ("item " .. d.item)
+        local nameText = name or (L["item %d"]):format(d.item)
         if not d.canGather then nameText = Gray(nameText) elseif d.best then nameText = "|cff7dff7d" .. nameText .. "|r" end
-        if d.bonus then nameText = nameText .. Gray(" bonus") end
+        if d.bonus then nameText = nameText .. Gray(L[" bonus"]) end
         row.cells[1]:SetText(nameText)
         local skillText = d.skill and tostring(d.skill) or "?"
         row.cells[2]:SetText(d.canGather and ("|cff40ff40" .. skillText .. "|r") or ("|cffff6060" .. skillText .. "|r"))
@@ -173,10 +176,10 @@ local function Draw()
             row.cells[3]:SetText(ns.Money(d.price.p))
             row.cells[4]:SetText(tostring(d.price.q))
         elseif d.price then
-            row.cells[3]:SetText("|cffffd040not listed|r")
+            row.cells[3]:SetText(L["|cffffd040not listed|r"])
             row.cells[4]:SetText("0")
         else
-            row.cells[3]:SetText(Gray("no price"))
+            row.cells[3]:SetText(Gray(L["no price"]))
             row.cells[4]:SetText(Gray("-"))
         end
         row.cells[5]:SetText(WhereText(d))
@@ -190,16 +193,16 @@ end
 local function UpdateStatus()
     local realm = ns.Realm()
     local parts = {}
-    if realm.fullAt then parts[#parts + 1] = ("Prices from the full AH scan %s"):format(ns.Ago(realm.fullAt))
-    else parts[#parts + 1] = "No full AH scan read yet: open the AH and press Full scan" end
-    if _G.AuctionTidesDB then parts[#parts + 1] = "newer Auction Tides prices used" end
+    if realm.fullAt then parts[#parts + 1] = (L["Prices from the full AH scan %s"]):format(ns.Ago(realm.fullAt))
+    else parts[#parts + 1] = L["No full AH scan read yet: open the AH and press Full scan"] end
+    if _G.AuctionTidesDB then parts[#parts + 1] = L["newer Auction Tides prices used"] end
     statusText:SetText(table.concat(parts, "  ·  "))
     local cd = ns.FullCooldown()
     if cd > 0 then
-        fullButton:SetText(("Full scan %d:%02d"):format(math.floor(cd / 60), cd % 60))
+        fullButton:SetText((L["Full scan %d:%02d"]):format(math.floor(cd / 60), cd % 60))
         fullButton:SetEnabled(false)
     else
-        fullButton:SetText("Full scan")
+        fullButton:SetText(L["Full scan"])
         fullButton:SetEnabled(ns.ahOpen and true or false)
     end
 end
@@ -233,7 +236,7 @@ function ns.Refresh()
     end
     if not current then
         wipe(rowData)
-        emptyText:SetText("This character has no gathering profession.\n\nLearn Herbalism, Mining or Skinning and its catalog shows up here: what it gathers, what it sells for on the AH, and where to farm it.")
+        emptyText:SetText(L["This character has no gathering profession.\n\nLearn Herbalism, Mining or Skinning and its catalog shows up here: what it gathers, what it sells for on the AH, and where to farm it."])
         emptyText:Show()
     else
         emptyText:Hide()
@@ -266,7 +269,7 @@ local function CreateWindow()
     tinsert(UISpecialFrames, "FarmFolioFrame")
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     frame.title:SetPoint("TOP", 0, -5)
-    frame.title:SetText("Farm Folio: what's worth farming")
+    frame.title:SetText(L["Farm Folio: what's worth farming"])
 
     for i, p in ipairs(ns.PROFESSIONS) do
         local tab = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
@@ -284,14 +287,14 @@ local function CreateWindow()
     onlyCheck:SetPoint("TOPLEFT", 12, -56)
     onlyCheck.label = onlyCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     onlyCheck.label:SetPoint("LEFT", onlyCheck, "RIGHT", 2, 0)
-    onlyCheck.label:SetText("Only what I can gather")
+    onlyCheck.label:SetText(L["Only what I can gather"])
     onlyCheck:SetScript("OnClick", function(self) ns.db.settings.onlyGatherable = self:GetChecked() and true or false; ns.Refresh() end)
     bonusCheck = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
     bonusCheck:SetSize(22, 22)
     bonusCheck:SetPoint("LEFT", onlyCheck.label, "RIGHT", 16, 0)
     bonusCheck.label = bonusCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     bonusCheck.label:SetPoint("LEFT", bonusCheck, "RIGHT", 2, 0)
-    bonusCheck.label:SetText("Bonus finds (gems, stones, seeds...)")
+    bonusCheck.label:SetText(L["Bonus finds (gems, stones, seeds...)"])
     bonusCheck:SetScript("OnClick", function(self) ns.db.settings.bonus = self:GetChecked() and true or false; ns.Refresh() end)
 
     fullButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
@@ -300,8 +303,8 @@ local function CreateWindow()
     fullButton:SetScript("OnClick", function() ns.RequestFullScan() end)
     fullButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:AddLine("Full AH scan")
-        GameTooltip:AddLine("Every price at once. The server allows one every 15 minutes for all addons together; a scan by another addon is read too.", 1, 1, 1, true)
+        GameTooltip:AddLine(L["Full AH scan"])
+        GameTooltip:AddLine(L["Every price at once. The server allows one every 15 minutes for all addons together; a scan by another addon is read too."], 1, 1, 1, true)
         GameTooltip:Show()
     end)
     fullButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -377,7 +380,7 @@ local function AttachButton(parentName, point, relPoint, x, y)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine("Farm Folio")
-        GameTooltip:AddLine("What your gathering professions can farm, what it sells for on the AH, and where.", 1, 1, 1, true)
+        GameTooltip:AddLine(L["What your gathering professions can farm, what it sells for on the AH, and where."], 1, 1, 1, true)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -388,7 +391,7 @@ end
 
 -- Under the AH window, in the row of addon buttons the AH addons share (AHButtons.lua).
 AHButtonRow.Add("FarmFolio", 2, "Farm Folio", "Farm Folio",
-    "What your gathering professions can farm, what it sells for on the AH, and where.", function() ns.ToggleWindow() end)
+    L["What your gathering professions can farm, what it sells for on the AH, and where."], function() ns.ToggleWindow() end)
 
 function ns.UpdateButtons()
     local show = #ns.MyProfessions() > 0

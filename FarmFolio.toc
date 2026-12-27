@@ -1,12 +1,19 @@
 ## Interface: 16001
 ## Title: Farm Folio
 ## Notes: A catalog per gathering profession (Herbalism, Mining, Skinning): what it gathers, the skill it needs, what it sells for on the AH right now, and where to farm it. /folio
-## Version: 0.2.1
+## Notes-esES: Un catálogo por profesión de recolección (Herboristería, Minería, Desuello): qué recolecta, la habilidad que requiere, a cuánto se vende ahora en la casa de subastas y dónde conseguirlo. /folio
+## Notes-esMX: Un catálogo por profesión de recolección (Herboristería, Minería, Desuello): qué recolecta, la habilidad que requiere, a cuánto se vende ahora en la casa de subastas y dónde conseguirlo. /folio
+## Notes-ptBR: Um catálogo por profissão de coleta (Herborismo, Mineração, Esfolamento): o que ela coleta, a perícia necessária, por quanto se vende agora na Casa de Leilões e onde conseguir. /folio
+## Version: 0.3.0
 ## IconTexture: 136065
 ## SavedVariables: FarmFolioDB, FarmFolioLog
 ## AddonCompartmentFunc: FarmFolio_OnCompartmentClick
 
 Log.lua
+Locale.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\ptBR.lua
 AHButtons.lua
 Core.lua
 Data\Catalog.lua

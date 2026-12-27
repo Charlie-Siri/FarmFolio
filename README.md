@@ -75,3 +75,13 @@ Herbalism and Mining only, the best three herbs highlighted, tooltips, filters).
 [GatherSkillTooltip](https://www.curseforge.com/wow/addons/gatherskilltooltip) shows node skill on tooltips;
 [gathering-guide-forever](https://github.com/cjber/gathering-guide-forever) is a web guide for Forever's gathering.
 Farm Folio puts the market next to the catalog: what pays, what you can gather, and where.
+
+## Languages
+
+English, Spanish (Spain and Latin America) and Brazilian Portuguese, picked from the game's own language. Terms follow Blizzard's official translations. Slash commands stay the same in every language, and log lines are in English.
+
+To add or fix one, edit the files in `Locales/`: each line is the English text and its translation, and anything missing shows in English.
+
+## License
+
+GPL-3.0 (see [LICENSE.md](LICENSE.md)), because the catalog is built from QuestieDB, which is GPL-3.0. You can still use, change and share it freely, as long as versions you share stay GPL-3.0.

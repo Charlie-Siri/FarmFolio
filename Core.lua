@@ -1,5 +1,6 @@
 -- Core: namespace, saved variables, events, helpers, slash commands.
 local addonName, ns = ...
+local L = ns.L
 
 FarmFolio = ns   -- for /dump and macros
 ns.name = addonName
@@ -8,9 +9,9 @@ local log = ns.Logger("Core")
 
 ns.HERBALISM, ns.MINING, ns.SKINNING = 182, 186, 393
 ns.PROFESSIONS = {   -- the gathering professions, in tab order
-    { id = 182, name = "Herbalism", icon = 136065 },
-    { id = 186, name = "Mining", icon = 136248 },
-    { id = 393, name = "Skinning", icon = 134366 },
+    { id = 182, name = L["Herbalism"], icon = 136065 },
+    { id = 186, name = L["Mining"], icon = 136248 },
+    { id = 393, name = L["Skinning"], icon = 134366 },
 }
 
 local DB_DEFAULTS = {
@@ -94,7 +95,7 @@ function ns.ItemName(itemID)
 end
 function ns.ItemLink(itemID)
     local name, link = GetInfo(itemID)
-    if not name then Request(itemID); return "|cff888888item " .. itemID .. "|r" end
+    if not name then Request(itemID); return "|cff888888" .. (L["item %d"]):format(itemID) .. "|r" end
     return link or name
 end
 function ns.ItemIcon(itemID)
@@ -112,10 +113,10 @@ end
 -- "5 min ago", "3 h ago", "2 days ago"
 function ns.Ago(t)
     local s = time() - (t or 0)
-    if s < 90 then return "just now" end
-    if s < 5400 then return ("%d min ago"):format(math.floor(s / 60 + 0.5)) end
-    if s < 129600 then return ("%d h ago"):format(math.floor(s / 3600 + 0.5)) end
-    return ("%d days ago"):format(math.floor(s / 86400 + 0.5))
+    if s < 90 then return L["just now"] end
+    if s < 5400 then return (L["%d min ago"]):format(math.floor(s / 60 + 0.5)) end
+    if s < 129600 then return (L["%d h ago"]):format(math.floor(s / 3600 + 0.5)) end
+    return (L["%d days ago"]):format(math.floor(s / 86400 + 0.5))
 end
 
 -- Zone name: the client's (localized) name, else the bundled English one.
@@ -123,7 +124,7 @@ local zoneNames = {}
 function ns.ZoneName(areaID)
     if zoneNames[areaID] == nil then
         local name = C_Map and C_Map.GetAreaInfo and C_Map.GetAreaInfo(areaID)
-        zoneNames[areaID] = name or ns.AreaNames[areaID] or ("zone " .. areaID)
+        zoneNames[areaID] = name or ns.AreaNames[areaID] or (L["zone %d"]):format(areaID)
     end
     return zoneNames[areaID]
 end
@@ -179,12 +180,12 @@ SlashCmdList.FARMFOLIO = function(msg)
         elseif cmd == "log" then
             ns.LogCommand(rest)
         else
-            ns.Print("Commands:")
+            ns.Print(L["Commands:"])
             for _, line in ipairs({
-                "/folio - open or close the catalog",
-                "/folio herbalism | mining | skinning - open on a profession",
-                "/folio full - full AH scan for fresh prices (AH open, once per 15 min, shared with other addons)",
-                "/folio prof - the gathering professions this character has",
+                L["/folio - open or close the catalog"],
+                L["/folio herbalism | mining | skinning - open on a profession"],
+                L["/folio full - full AH scan for fresh prices (AH open, once per 15 min, shared with other addons)"],
+                L["/folio prof - the gathering professions this character has"],
                 "/folio log [n] | level <debug|info|warn|error> | echo | clear",
             }) do print("  " .. line) end
         end

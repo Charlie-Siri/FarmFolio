@@ -9,6 +9,7 @@
 -- Stored per realm and faction: realm.prices[itemID] = { p = cheapest unit price (0 = not listed), q = units, t, src }
 local _, ns = ...
 local log = ns.Logger("Prices")
+local L = ns.L
 
 local CHUNK = 2000            -- listings read per frame
 local FULL_COOLDOWN = 15 * 60
@@ -70,7 +71,7 @@ local function ReadFullScan()
         ns.Realm().fullAt = now
         reading, lastRead = false, GetTime()
         log.info("Full scan read in %.1fs: %d catalog items listed, %d not listed", GetTime() - started, listed, missing)
-        ns.Print("Prices updated from the full AH scan: %d catalog items listed, %d not on sale.", listed, missing)
+        ns.Print(L["Prices updated from the full AH scan: %d catalog items listed, %d not on sale."], listed, missing)
         ns.Fire("PRICES")
     end
     local function step()
@@ -101,18 +102,18 @@ function ns.FullCooldown()
 end
 
 function ns.RequestFullScan()
-    if not ns.ahOpen then return ns.Print("Open the Auction House first.") end
+    if not ns.ahOpen then return ns.Print(L["Open the Auction House first."]) end
     local cd = ns.FullCooldown()
-    if cd > 0 then return ns.Print("A full scan was requested %s; the server allows one every 15 minutes (%d:%02d left).",
+    if cd > 0 then return ns.Print(L["A full scan was requested %s; the server allows one every 15 minutes (%d:%02d left)."],
         ns.Ago(ns.db.fullRequested), math.floor(cd / 60), cd % 60) end
-    if not (C_AuctionHouse and C_AuctionHouse.ReplicateItems) then return ns.Print("This client has no full AH scan.") end
+    if not (C_AuctionHouse and C_AuctionHouse.ReplicateItems) then return ns.Print(L["This client has no full AH scan."]) end
     ns.db.fullRequested = time()
     sendingOurs = true
     local ok, err = pcall(C_AuctionHouse.ReplicateItems)
     sendingOurs = false
     if not ok then log.warn("ReplicateItems failed: %s", tostring(err)) return end
     log.info("Full scan requested")
-    ns.Print("Full AH scan requested: prices update in a few seconds.")
+    ns.Print(L["Full AH scan requested: prices update in a few seconds."])
     ns.Fire("STATE")
 end
 
